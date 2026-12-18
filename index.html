@@ -191,7 +191,7 @@
   <script>
     const CONFIG = {
       // LAUNCH DAY (Dec 22): paste the values below. Leave "" until the Gumroad pages are live.
-      // Links must start with https://. Each Buy button stays hidden until its GumroadUrl is set.
+      // Links must be HTTPS with no embedded credentials. Buy requires a valid USD price and purchase URL.
       // TrialUrl = public Gumroad page where anyone can download the trial files without paying.
       vocalRescuePrice: "",        // "$79"
       vocalRescueTrialUrl: "",     // Gumroad trial download link
@@ -202,12 +202,17 @@
     };
 
     function isSafeHttpsUrl(raw) {
-      if (!raw) return false;
+      if (typeof raw !== "string" || !raw || raw.trim() !== raw) return false;
       try {
-        return new URL(raw).protocol === "https:";
+        const url = new URL(raw);
+        return url.protocol === "https:" && !!url.hostname && !url.username && !url.password;
       } catch (_) {
         return false;
       }
+    }
+
+    function isValidPrice(price) {
+      return typeof price === "string" && /^\$[1-9]\d*(?:\.\d{2})?$/.test(price);
     }
 
     function configureProduct({ priceId, trialBtnId, buyBtnId, price, trialUrl, gumroadUrl, productName }) {
@@ -215,22 +220,27 @@
       const trialBtn = document.getElementById(trialBtnId);
       const buyBtn = document.getElementById(buyBtnId);
 
+      const trialReady = isSafeHttpsUrl(trialUrl);
+      const buyReady = isValidPrice(price) && isSafeHttpsUrl(gumroadUrl);
+
       if (priceEl) {
-        if (price && (isSafeHttpsUrl(trialUrl) || isSafeHttpsUrl(gumroadUrl))) {
+        if (buyReady && trialReady) {
           priceEl.textContent = `${price} \u00B7 Includes 14-day free trial`;
-        } else if (price) {
-          priceEl.textContent = `Launching Dec 22 \u00B7 ${price} \u00B7 14-day free trial`;
+        } else if (buyReady) {
+          priceEl.textContent = `${price} \u00B7 License available; trial download pending`;
+        } else if (trialReady) {
+          priceEl.textContent = "14-day free trial available \u00B7 Purchase pending";
         }
       }
 
-      if (trialBtn && isSafeHttpsUrl(trialUrl)) {
+      if (trialBtn && trialReady) {
         trialBtn.href = trialUrl;
         trialBtn.target = "_blank";
         trialBtn.rel = "noopener noreferrer";
         trialBtn.textContent = "Download 14-Day Free Trial";
       }
 
-      if (buyBtn && isSafeHttpsUrl(gumroadUrl)) {
+      if (buyBtn && buyReady) {
         buyBtn.href = gumroadUrl;
         buyBtn.target = "_blank";
         buyBtn.rel = "noopener noreferrer";
