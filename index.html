@@ -1,263 +1,141 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0d11">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'self'; object-src 'none';">
-  <title>Matt Dunlap Music | Vocal Rescue &amp; Stream Rescue (Launching Dec 22)</title>
-  <meta name="description" content="Vocal Rescue and Stream Rescue: studio vocal strip and adaptive live-stream finalizer plugins for Mac and Windows (AU &amp; VST3). Launching Dec 22 with free 14-day trials.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Matt Dunlap Music | The Rescue Series (Launching Dec 22)">
-  <meta property="og:description" content="Vocal Rescue learns your singer and puts the full vocal chain, from tuning to de-essing, in one plugin. Stream Rescue finalizes your church livestream from the board feed. Launching Dec 22 with free 14-day trials.">
-  <meta property="og:image" content="https://mattdunlapmusic.com/ad-creatives/rescue-series-duo-promo-1200x628.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="628">
-  <link rel="icon" type="image/png" href="brand/logo-obsidian-gold-1200x1200.png">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#222522">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'self'; object-src 'none';">
+<title>Matt Dunlap Music — Rescue Series | Hear the Difference</title>
+<meta name="description" content="Vocal Rescue and Stream Rescue. Compare raw and processed signals. Audio plugins for mix engineers, broadcasters, podcasts, live venues and content creators.">
+<meta property="og:title" content="Matt Dunlap Music — Rescue Series">
+<meta property="og:description" content="Hear the signal. Switch the processing. Make the call.">
+<meta property="og:image" content="https://mattdunlapmusic.com/ad-creatives/rescue-series-duo-promo-1200x628.png">
+<link rel="icon" type="image/png" href="brand/logo-obsidian-gold-1200x1200.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="bench.css">
+<script defer src="release-config.js"></script>
+<script defer src="signal-bench.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap nav">
-      <a class="brand-link" href="#top" aria-label="Matt Dunlap Music home">
-        <img class="brand-logo" src="brand/logo-obsidian-gold-1200x300.png" alt="Matt Dunlap Music">
-      </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#vocal-rescue">Vocal Rescue</a>
-        <a href="#stream-rescue">Stream Rescue</a>
-        <a href="privacy.html">Privacy &amp; Terms</a>
-        <a href="#contact">Contact</a>
-      </nav>
+<header class="masthead">
+  <a class="wordmark" href="#top" aria-label="Matt Dunlap Music home"><span class="brand-mark" aria-hidden="true"><b>M</b><i>D</i></span><span>MATT DUNLAP<br><b>MUSIC</b></span></a>
+  <nav aria-label="Main navigation"><a href="#vocal-rescue">Vocal Rescue</a><a href="#stream-rescue">Stream Rescue</a><a href="#bench-specs">Bench notes</a></nav>
+  <a class="nav-link" href="#downloads">TRIALS &amp; DOWNLOADS</a>
+</header>
+<main id="top">
+  <section class="bench-hero" aria-labelledby="hero-title">
+    <aside class="intro">
+      <div class="intro-label"><span class="rule-dot"></span> THE RESCUE SERIES</div>
+      <h1 id="hero-title">Hear it. <br>Switch it. <br><em>Decide.</em></h1>
+      <p>One insert on the vocal. One on the broadcast bus. Less time chasing levels, more time mixing.</p>
+      <div class="rail-rule"></div>
+      <p class="audience">For anyone putting a signal on air: podcasts, creators, newsrooms, boardrooms, live venues and houses of worship.</p>
+      <div class="rail-download">
+        <label for="primary-product">CHOOSE YOUR INSERT</label>
+        <select id="primary-product"><option value="vocal">Vocal Rescue</option><option value="stream">Stream Rescue</option></select>
+        <a class="primary-cta" id="primary-download" href="mailto:matt@mattdunlapmusic.com?subject=Rescue%20Series%20Trial">Request trial details</a>
+        <a id="alternate-download" class="alt-link" href="mailto:matt@mattdunlapmusic.com?subject=Rescue%20Series%20Trial">Other OS trial details</a>
+        <small id="release-status" class="release-status">14-day trial · installer links pending</small>
+      </div>
+      <div class="intro-foot"><span>MAC / WINDOWS</span><span>AU / VST3</span></div>
+    </aside>
+    <div class="rack" aria-label="Rescue Series signal bench">
+      <div class="rack-cap"><span class="screw"></span><span>MDM / SIGNAL BENCH</span><div class="rack-vent" aria-hidden="true"></div><span class="rack-state"><i></i> A/B MONITOR</span><span class="screw"></span></div>
+      <div class="plugin-pair">
+        <figure class="plugin">
+          <div class="plugin-head"><div><span class="unit-number">01 / INSERT</span><h2>Vocal Rescue</h2></div><span class="signal-jack jack-gold" aria-hidden="true"></span></div>
+          <img src="img/vocal-rescue-simple.png" alt="Actual Vocal Rescue plugin Simple view, with Tune, Shift, Tone, Smooth, Warmth, Glue and Learn Singer controls" width="1180" height="660">
+          <figcaption>VOCAL CHANNEL <span>LEARN · RIDE · SHAPE</span></figcaption>
+        </figure>
+        <figure class="plugin">
+          <div class="plugin-head"><div><span class="unit-number">02 / INSERT</span><h2>Stream Rescue</h2></div><span class="signal-jack jack-red" aria-hidden="true"></span></div>
+          <img src="img/stream-rescue-pro.png" alt="Actual Stream Rescue Pro view showing Clean, Voice, AMI Level, Stereo, Loudness and Output controls" width="1100" height="620">
+          <figcaption>PROGRAM BUS <span>LEVEL · CLARITY · CEILING</span></figcaption>
+        </figure>
+      </div>
+      <div class="ab-rig">
+        <div class="ab-header">
+          <div><span class="unit-number">03 / MONITOR RETURN</span><h2>Listen to the signal.</h2></div>
+          <div class="source-state" id="source-state" role="status"><i></i><span>SELECT A STEM / PRESS PLAY</span></div>
+        </div>
+        <div class="stem-switcher" role="group" aria-label="Test stem">
+          <button type="button" data-stem="dynamic-lead-vocal" aria-pressed="true"><span>01</span>Dynamic Lead Vocal</button>
+          <button type="button" data-stem="spoken-to-full-band-transition" aria-pressed="false"><span>02</span>Spoken-to-Full-Band Transition</button>
+          <button type="button" data-stem="raw-board-matrix-feed" aria-pressed="false"><span>03</span>Raw Board Matrix Feed</button>
+        </div>
+        <div class="meter-bay">
+          <div class="scope">
+            <div class="scope-head"><span id="monitor-channel">A / BYPASS</span><span>OUTPUT WAVEFORM <strong>LIVE</strong></span></div>
+            <canvas id="scope" width="720" height="150" aria-label="Live audio waveform and stereo output peak meters"></canvas>
+            <div class="scope-scale" aria-hidden="true"><span>−60</span><span>−48</span><span>−36</span><span>−24</span><span>−12</span><span>−6</span><span>0 dBFS</span></div>
+            <div class="timeline">
+              <button type="button" class="transport" id="play" aria-label="Play comparison"><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">PLAY</span></button>
+              <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Playback position" disabled>
+              <output id="clock">00:00 / 00:00</output>
+            </div>
+          </div>
+          <div class="monitor-readout">
+            <div><span>OUTPUT PEAK</span><output id="peak">—</output><small>dBFS</small></div>
+            <div><span>LOUDNESS / EST.</span><output id="lufs">—</output><small>LUFS</small></div>
+            <div><span>GAIN REDUCTION</span><output id="gr">—</output><small id="gr-unit">dB</small></div>
+          </div>
+        </div>
+        <div class="latch-row">
+          <span class="latch-side" id="raw-label">A <b>BYPASS</b></span>
+          <button class="latch" id="ab-toggle" type="button" role="switch" aria-checked="false" aria-label="Rescued processing"><span class="latch-handle"><i></i><i></i><i></i></span></button>
+          <span class="latch-side" id="rescued-label">B <b>RESCUED</b></span>
+          <small class="latch-help">Same playhead. No restart.<br><span id="meter-note">Browser meter · estimated loudness.</span></small>
+        </div>
+        <p class="demo-notice" id="demo-notice">Press play to load the matched audio pair. If recordings are missing, a labeled synthetic test signal will play instead.</p>
+      </div>
+      <div class="rack-cap lower"><span class="screw"></span><span>INPUT → INSERT → OUTPUT</span><span class="rack-serial">RESCUE SERIES / 2026</span><span class="screw"></span></div>
     </div>
-  </header>
+  </section>
 
-  <main id="top" class="wrap">
-    <section class="hero">
-      <span class="kicker">RESCUE SERIES &middot; LAUNCHING DEC 22 &middot; FREE 14-DAY TRIALS</span>
-      <h1>Finished Vocals. Broadcast-Ready Streams.</h1>
-      <p class="hero-sub">
-        Two focused plugins that solve the hardest parts of mixing and live sound: one learns your singer and dials in the full vocal chain; the other locks a live board feed to broadcast loudness without crushing dynamics. Native AU and VST3 for Mac and Windows &mdash; no iLok, no subscription.
-      </p>
-      <div class="actions">
-        <a class="button" href="#vocal-rescue">Explore Vocal Rescue</a>
-        <a class="button crimson" href="#stream-rescue">Explore Stream Rescue</a>
-      </div>
-      <div class="spec-bar">
-        LAUNCHING DEC 22 &middot; MACOS &amp; WINDOWS &middot; AU &amp; VST3 &middot; 14-DAY FREE TRIAL &middot; MATT DUNLAP MUSIC
-      </div>
-    </section>
-
-    <section id="vocal-rescue" class="section">
-      <div class="section-head">
-        <div>
-          <span class="badge-gold">RESCUE SERIES &middot; VOCAL STRIP &middot; LAUNCHING DEC 22</span>
-          <h2>Vocal Rescue</h2>
-          <p class="section-lead">
-            Vocal Rescue learns your singer in seconds, then lets one focused chain handle pitch, level riding,
-            tone shaping, harshness smoothing, analog-style warmth, glue compression, de-essing, and 80s width.
-          </p>
+  <section class="receipts" id="bench-specs">
+    <div class="section-heading"><div><span class="eyebrow">THE SIGNAL PATH</span><h2>Less chain. More control.</h2></div><p>Replace a stack of overlapping processors where it makes sense. Measure the result in your own session.</p></div>
+    <div class="chain-table">
+      <div class="chain-side">
+        <div class="chain-head"><strong>CONVENTIONAL CHANNEL</strong><span>6 INSERTS / ILLUSTRATIVE</span></div>
+        <div class="chain six" aria-label="Illustrative conventional processing chain">
+          <span>TUNE</span><i></i><span>RIDE</span><i></i><span>EQ</span><i></i><span>DE-ESS</span><i></i><span>COMP</span><i></i><span>COLOR</span>
         </div>
+        <div class="chain-metrics"><span>LATENCY <output>— samples</output></span><span>CPU <output>— %</output></span></div>
       </div>
-
-      <div class="grid-2">
-        <figure class="frame">
-          <img src="img/vocal-rescue-simple.png" alt="Vocal Rescue Simple page showing Tune, Shift, Tone, Smooth, Warmth, Glue, and Learn Singer">
-          <figcaption><strong>Simple View:</strong> The main controls for every stage, from Tune through Glue and De-Ess, on one page.</figcaption>
-        </figure>
-        <figure class="frame">
-          <img src="img/vocal-rescue-tune.png" alt="Vocal Rescue Tune page showing live pitch graph and Feel controls">
-          <figcaption><strong>Tune View:</strong> Live pitch trace, Equal or Just intonation, Run Guard, and Humanize controls.</figcaption>
-        </figure>
-      </div>
-
-      <div class="grid-3">
-        <article class="card">
-          <h3>Learn Singer</h3>
-          <p>Play 15 seconds of a vocal and Vocal Rescue calibrates input gain, voice range, low cut, Smooth focus, and De-Ess detection for that vocalist.</p>
-        </article>
-        <article class="card">
-          <h3>Auto Ride</h3>
-          <p>Automatic pre-compressor fader riding brings up quiet phrases and catches loud peaks without lifting breaths or room noise between lines.</p>
-        </article>
-        <article class="card">
-          <h3>Smooth + Rescue</h3>
-          <p>Tames resonant harshness only when it jumps out, with Protect/Rescue targeting and a Hear What&rsquo;s Cut audition switch.</p>
-        </article>
-        <article class="card">
-          <h3>Warmth &amp; Glue</h3>
-          <p>Level-matched analog-style saturation with five voicing styles feeding a responsive compressor with Split low/high band control.</p>
-        </article>
-        <article class="card">
-          <h3>Adaptive De-Ess</h3>
-          <p>Sits at the end of the strip to catch sibilance whether the singer is soft or loud, without constant threshold chasing.</p>
-        </article>
-        <article class="card">
-          <h3>80s Edge</h3>
-          <p>Instant studio space with Amount, Double, Slap, Plate, and Golden spacing so echoes stay musical and never stack awkwardly.</p>
-        </article>
-      </div>
-
-      <div class="cta-strip">
-        <div>
-          <h3>Vocal Rescue &mdash; AU &amp; VST3 (Mac &amp; Windows)</h3>
-          <p id="vr-price" class="cta-status">Launching Dec 22 &middot; 14-day free trial &amp; license release</p>
-          <p>Includes saved singer profiles and offline-friendly license key activation via Gumroad.</p>
-        </div>
-        <div class="actions" style="margin-top: 0;">
-          <a id="vr-trial-btn" class="button" href="mailto:matt@mattdunlapmusic.com?subject=Vocal%20Rescue%20Dec%2022%20Launch%20Notice">Get Dec 22 Launch Notice</a>
-          <a id="vr-buy-btn" class="button ghost" href="#vocal-rescue" hidden>Buy Vocal Rescue</a>
-        </div>
-      </div>
-    </section>
-
-    <section id="stream-rescue" class="section">
-      <div class="section-head">
-        <div>
-          <span class="badge-crimson">RESCUE SERIES &middot; ADAPTIVE MIX INTELLIGENCE &middot; LAUNCHING DEC 22</span>
-          <h2>Stream Rescue</h2>
-          <p class="section-lead">
-            Finalize your church livestream directly from the console board feed. Stream Rescue listens to talk and worship music,
-            balances level and clarity automatically, and hits broadcast loudness targets without crushing dynamics.
-          </p>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <figure class="frame">
-          <img src="img/stream-rescue-pro.png" alt="Stream Rescue Pro mode showing Clean, Voice, AMI Level, Stereo, Loudness, and Output sections">
-          <figcaption><strong>Pro Mode:</strong> Full Clean, Voice, AMI Ride/Glue, Mono-Safe Bass, Phase, and -16 LUFS metering.</figcaption>
-        </figure>
-        <figure class="frame">
-          <img src="img/stream-rescue-easy.png" alt="Stream Rescue Easy mode showing Target Level, AMI Live Monitor, and Mode &amp; Clarity controls">
-          <figcaption><strong>Easy Mode:</strong> Streamlined front-of-house or volunteer broadcast view with one-click loudness targets.</figcaption>
-        </figure>
-      </div>
-
-      <div class="grid-3">
-        <article class="card">
-          <h3>Auto Talk &amp; Music</h3>
-          <p>Adaptive Mix Intelligence switches seamlessly between spoken word, preaching, and full-band worship so sermons never drop below the stream.</p>
-        </article>
-        <article class="card">
-          <h3>Broadcast Targets</h3>
-          <p>One-click presets for <strong>-16 Stream</strong>, <strong>-14 Loud</strong>, and <strong>-23 TV</strong> with true-peak ceiling protection and integrated LUFS metering.</p>
-        </article>
-        <article class="card">
-          <h3>Mono-Safe &amp; Phase</h3>
-          <p>Built-in Mono Bass crossover, Mono Check auditioning, and continuous Phase control keep phone and laptop playback clean and punchy.</p>
-        </article>
-      </div>
-
-      <div class="cta-strip">
-        <div>
-          <h3>Stream Rescue &mdash; AU &amp; VST3 (Mac &amp; Windows)</h3>
-          <p id="sr-price" class="cta-status">Launching Dec 22 &middot; 14-day free trial &amp; license release</p>
-          <p>Built for Sunday livestreams, podcast feeds, and broadcast sends with offline-friendly license key activation.</p>
-        </div>
-        <div class="actions" style="margin-top: 0;">
-          <a id="sr-trial-btn" class="button crimson" href="mailto:matt@mattdunlapmusic.com?subject=Stream%20Rescue%20Dec%2022%20Launch%20Notice">Get Dec 22 Launch Notice</a>
-          <a id="sr-buy-btn" class="button ghost" href="#stream-rescue" hidden>Buy Stream Rescue</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer id="contact">
-    <div class="wrap footer-grid">
-      <div>
-        <img class="footer-brand" src="brand/logo-obsidian-gold-1200x300.png" alt="Matt Dunlap Music">
-        <p class="footer-meta">
-          &copy; 2026 Matt Dunlap Music All rights reserved.<br>
-          Audio plugins for macOS and Windows (AU &amp; VST3).
-        </p>
-      </div>
-      <div>
-        <h3>Support &amp; Licensing</h3>
-        <p class="footer-meta">
-          Questions about 14-day trials, license activation, or church setups?<br>
-          Email <a href="mailto:matt@mattdunlapmusic.com">matt@mattdunlapmusic.com</a>
-        </p>
-        <div class="footer-links">
-          <a href="#vocal-rescue">Vocal Rescue</a>
-          <a href="#stream-rescue">Stream Rescue</a>
-          <a href="privacy.html">Privacy Policy &amp; Terms</a>
-        </div>
+      <div class="chain-divider" aria-hidden="true">VS</div>
+      <div class="chain-side rescue-chain">
+        <div class="chain-head"><strong>RESCUE CHANNEL</strong><span>1 INSERT</span></div>
+        <div class="chain one"><div><span class="single-led"></span> VOCAL RESCUE <span class="insert-text">FULL STRIP</span></div></div>
+        <div class="chain-metrics"><span>LATENCY <output>— samples</output></span><span>CPU <output>— %</output></span></div>
       </div>
     </div>
-  </footer>
+    <p class="measurement-note">Benchmark slots awaiting matched host, buffer size, sample rate, plugin settings and CPU measurements. No latency or CPU savings claimed.</p>
+  </section>
 
-  <script>
-    const CONFIG = {
-      // LAUNCH DAY (Dec 22): paste the values below. Leave "" until the Gumroad pages are live.
-      // Links must start with https://. Each Buy button stays hidden until its GumroadUrl is set.
-      // TrialUrl = public Gumroad page where anyone can download the trial files without paying.
-      vocalRescuePrice: "",        // "$79"
-      vocalRescueTrialUrl: "",     // Gumroad trial download link
-      vocalRescueGumroadUrl: "",   // Gumroad product link (Buy button)
-      streamRescuePrice: "",       // "$49"
-      streamRescueTrialUrl: "",    // Gumroad trial download link
-      streamRescueGumroadUrl: ""   // Gumroad product link (Buy button)
-    };
+  <section class="products" id="downloads" aria-label="Plugins and downloads">
+    <article id="vocal-rescue" class="product-line">
+      <div class="product-name"><span class="eyebrow">VOCAL CHANNEL / 01</span><h2>Vocal Rescue</h2><p>Pitch, gain riding, shaping, harshness control, warmth, compression and de-essing in one strip.</p></div>
+      <dl><div><dt>LEARN SINGER</dt><dd>Calibrate to the vocalist.</dd></div><div><dt>AUTO RIDE</dt><dd>Catch phrases before compression.</dd></div><div><dt>SMOOTH / DE-ESS</dt><dd>Control resonance and sibilance.</dd></div></dl>
+      <div class="product-download"><a class="primary-cta product-trial" data-product="vocal" href="mailto:matt@mattdunlapmusic.com?subject=Vocal%20Rescue%20Trial">Request trial details</a><a class="alt-link product-alt" data-product="vocal" href="mailto:matt@mattdunlapmusic.com?subject=Vocal%20Rescue%20Trial">Other OS</a><a class="buy-link" data-product="vocal" hidden>Buy Vocal Rescue</a></div>
+    </article>
+    <article id="stream-rescue" class="product-line">
+      <div class="product-name"><span class="eyebrow">PROGRAM BUS / 02</span><h2>Stream Rescue</h2><p>On the final stereo send, keep speech, music and transitions intelligible and under control.</p></div>
+      <dl><div><dt>AMI / LEVEL</dt><dd>Adaptive speech and music balance.</dd></div><div><dt>OUTPUT TARGET</dt><dd class="numeric">−16 / −14 / −23 LUFS presets.</dd></div><div><dt>STEREO / CEILING</dt><dd>Mono-safe bass and peak protection.</dd></div></dl>
+      <div class="product-download"><a class="primary-cta product-trial" data-product="stream" href="mailto:matt@mattdunlapmusic.com?subject=Stream%20Rescue%20Trial">Request trial details</a><a class="alt-link product-alt" data-product="stream" href="mailto:matt@mattdunlapmusic.com?subject=Stream%20Rescue%20Trial">Other OS</a><a class="buy-link" data-product="stream" hidden>Buy Stream Rescue</a></div>
+    </article>
+  </section>
 
-    function isSafeHttpsUrl(raw) {
-      if (!raw) return false;
-      try {
-        return new URL(raw).protocol === "https:";
-      } catch (_) {
-        return false;
-      }
-    }
-
-    function configureProduct({ priceId, trialBtnId, buyBtnId, price, trialUrl, gumroadUrl, productName }) {
-      const priceEl = document.getElementById(priceId);
-      const trialBtn = document.getElementById(trialBtnId);
-      const buyBtn = document.getElementById(buyBtnId);
-
-      if (priceEl) {
-        if (price && (isSafeHttpsUrl(trialUrl) || isSafeHttpsUrl(gumroadUrl))) {
-          priceEl.textContent = `${price} \u00B7 Includes 14-day free trial`;
-        } else if (price) {
-          priceEl.textContent = `Launching Dec 22 \u00B7 ${price} \u00B7 14-day free trial`;
-        }
-      }
-
-      if (trialBtn && isSafeHttpsUrl(trialUrl)) {
-        trialBtn.href = trialUrl;
-        trialBtn.target = "_blank";
-        trialBtn.rel = "noopener noreferrer";
-        trialBtn.textContent = "Download 14-Day Free Trial";
-      }
-
-      if (buyBtn && isSafeHttpsUrl(gumroadUrl)) {
-        buyBtn.href = gumroadUrl;
-        buyBtn.target = "_blank";
-        buyBtn.rel = "noopener noreferrer";
-        buyBtn.textContent = price ? `Buy ${productName} \u2014 ${price}` : `Buy ${productName}`;
-        buyBtn.hidden = false;
-      }
-    }
-
-    configureProduct({
-      priceId: "vr-price",
-      trialBtnId: "vr-trial-btn",
-      buyBtnId: "vr-buy-btn",
-      price: CONFIG.vocalRescuePrice,
-      trialUrl: CONFIG.vocalRescueTrialUrl,
-      gumroadUrl: CONFIG.vocalRescueGumroadUrl,
-      productName: "Vocal Rescue"
-    });
-
-    configureProduct({
-      priceId: "sr-price",
-      trialBtnId: "sr-trial-btn",
-      buyBtnId: "sr-buy-btn",
-      price: CONFIG.streamRescuePrice,
-      trialUrl: CONFIG.streamRescueTrialUrl,
-      gumroadUrl: CONFIG.streamRescueGumroadUrl,
-      productName: "Stream Rescue"
-    });
-  </script>
+  <section class="license-strip">
+    <div><span class="eyebrow">VENUE-SAFE LICENSING</span><h2>No license drama<br>at downbeat.</h2></div>
+    <ul><li>Offline-friendly activation</li><li>Zero iLok</li><li>Daemon-free licensing target*</li><li>No plugin subscription</li></ul>
+    <p>Activate and test before the show. Once licensed, the plugin is designed for offline use.<small>*Daemon-free and fully offline activation procedures pending release verification.</small></p>
+  </section>
+  <section class="builder">
+    <div class="builder-note"><span class="eyebrow">FROM THE BUILDER</span><h2>I want to hear the mix. Not fight the chain.</h2><p>When a vocal disappears or a board feed jumps from speech to a full band, the person on the desk has enough to do. These inserts are about putting the controls that matter in one place. Listen to the A/B, check the meter, and try it on your own signal.</p><div class="signature"><span>Matt Dunlap</span><small>BUILDER / MATT DUNLAP MUSIC</small></div></div>
+    <div class="video-bay" id="video-bay"><div class="video-top"><span>STUDIO / FOH CAPTURE</span><span>MONITOR RETURN</span></div><video id="builder-video" controls loop playsinline preload="none" hidden aria-label="Studio and FOH walkthrough"></video><div class="video-placeholder" id="video-placeholder"><div class="video-crosshair" aria-hidden="true">+</div><p>Studio walkthrough<br><small>Capture to be added.</small></p></div><div class="video-bottom">REAL SESSION / REAL SIGNAL</div></div>
+  </section>
+</main>
+<footer id="contact"><a class="wordmark" href="#top"><span class="brand-mark" aria-hidden="true"><b>M</b><i>D</i></span><span>MATT DUNLAP<br><b>MUSIC</b></span></a><span>© 2026 Matt Dunlap Music</span><a href="privacy.html">Privacy &amp; Terms</a><a href="mailto:matt@mattdunlapmusic.com">Support &amp; licensing</a></footer>
 </body>
 </html>
