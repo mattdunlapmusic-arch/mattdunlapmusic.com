@@ -29,3 +29,6 @@ The primary link adapts to OS and chosen product; empty values route to the exis
 - Verify signed OS installers, store URLs, exports, level matching and intended listening level.
 - Test real A/B pairs in macOS Safari, Chromium/Firefox, Windows and iOS/Android; check decode, routing, playback/seek, loop, no clipping, and sustained metering performance. The canvas uses requestAnimationFrame rather than promising a guaranteed device-independent 60 fps.
 - Remove remaining placeholder disclosures only after evidence is supplied.
+
+## Editorial refinement (v2)
+The hero uses two instrument-style product buttons in place of a native select. The selected plugin image, audition stem, and trial CTA remain synchronized. Dedicated full-width GUI exhibits follow the bench, with open technical rows and configured (not fabricated) pricing. Desktop composition keeps the monitor reachable; small screens use a single full-width screenshot at a time, rather than two side-by-side thumbnails.
