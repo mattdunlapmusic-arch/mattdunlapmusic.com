@@ -2,14 +2,15 @@
 (() => {
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
-  const cfg = window.RESCUE_RELEASE || {};
-  const nameFor = key => key === "vocal" ? "Vocal Rescue" : "Stream Rescue";
+  const cfg = window.RELEASE_CONFIG;
+  const flags = cfg.featureFlags;
+  const route = window.RESCUE_ROUTE || "hub";
+  const nameFor = key => ({vocal:"Vocal Rescue", stream:"Stream Rescue", bundle:"Rescue Bundle"})[key];
+  const priceKey = key => ({vocal:"vocalRescue",stream:"streamRescue",bundle:"rescueBundle"})[key];
+  const money = value => "$"+Number(value).toLocaleString("en-US");
   const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
-  const isMac = /mac|iphone|ipad|ipod/i.test(platform) || /iPhone|iPad/i.test(navigator.userAgent);
-  const isWindows = /win/i.test(platform);
-  const primaryOS = isWindows ? "windows" : "mac";
-  const otherOS = primaryOS === "mac" ? "windows" : "mac";
-  const format = os => os === "mac" ? "macOS AU/VST3" : "Windows VST3";
+  let selectedOS = /win/i.test(platform) ? "windows" : "mac";
+  const format = os => os === "mac" ? "macOS (AU / VST3)" : "Windows (VST3)";
   const safeURL = raw => {
     if (typeof raw !== "string" || !raw.trim()) return "";
     try {
@@ -18,69 +19,104 @@
     } catch (_) {}
     return "";
   };
-  function setTrial(el, product, os, alternate = false) {
-    const release = cfg[product] || {};
-    const direct = safeURL(release[os]);
-    const shared = safeURL(release.trialPage);
-    if (direct) {
-      el.href = direct;
-      el.textContent = alternate ? "Download " + format(os) : "Download 14-Day Free Trial (" + format(os) + ")";
-    } else if (shared) {
-      el.href = shared;
-      el.textContent = alternate ? "Trial page — " + format(os) : "Get 14-Day Free Trial (" + format(os) + ")";
-    } else {
-      el.href = "mailto:matt@mattdunlapmusic.com?subject=" + encodeURIComponent(nameFor(product) + " 14-day trial — " + format(os));
-      el.textContent = (alternate ? "Request " : "Request 14-day trial (") + format(os) + (alternate ? " details" : ")");
-    }
-    return Boolean(direct || shared);
-  }
-  let activeProduct = "vocal";
+  const installerFor = (product,os) => safeURL(cfg.installers[product+(os==="mac"?"MacUrl":"WinUrl")]);
+  const checkoutFor = product => safeURL(cfg.checkout[product+"Url"]);
+  let activeProduct = route==="stream"?"stream":"vocal";
+  const stems = [...cfg.stems.vocal,...cfg.stems.stream].map(stem=>stem.id);
+  let selected=cfg.stems[activeProduct][0].id, rescued=false, ctx=null, buffers=null, loading=false, running=false;
+  const dialog=$("#download-center");
+  let notification={product:activeProduct,os:selectedOS,action:"trial"};
+  $$("[data-route-link]").forEach(el=>{
+    el.href=window.RESCUE_ROUTE_LINK(el.dataset.routeLink)+(el.dataset.linkHash||"");
+  });
+  $("#hero-kicker").textContent = route==="hub" ? "RESCUE DSP / THE RESCUE SERIES" : "RESCUE DSP / "+nameFor(route).toUpperCase();
+  $$("[data-price]").forEach(el=>el.textContent=money(cfg.pricing[el.dataset.price]));
+  const savings=cfg.pricing.vocalRescue+cfg.pricing.streamRescue-cfg.pricing.rescueBundle;
+  $("#bundle-savings").textContent=savings>0?"Save "+money(savings)+" versus buying separately.":"Both perpetual licenses.";
   function refreshCTA(){
-    const product=activeProduct;
-    const ready=setTrial($("#primary-download"), product, primaryOS);
-    const release=cfg[product]||{};
-    $("#primary-download").textContent = safeURL(release[primaryOS]) ? "Download 14-day free trial" : safeURL(release.trialPage) ? "Get 14-day free trial" : "Request 14-day trial";
-    setTrial($("#alternate-download"),product,otherOS,true);
-    $("#alternate-download").textContent = format(otherOS);
-    $("#alternate-download").setAttribute("aria-label", (safeURL(release[otherOS]) ? "Download " : "Trial details for ") + format(otherOS));
-    $("#primary-download").setAttribute("aria-label", $("#primary-download").textContent+" — "+nameFor(product)+" ("+format(primaryOS)+")");
-    $("#action-product").textContent=nameFor(product).toUpperCase();
-    $("#primary-format").textContent=format(primaryOS);
-    $("#release-status").textContent=ready ? "14 days · no plugin subscription" : "Installer links pending.";
+    $("#action-product").textContent=nameFor(activeProduct).toUpperCase();
+    $$("[data-os]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.os===selectedOS)));
+    $$("[data-action]").forEach(el=>{
+      const product=el.dataset.product||activeProduct;
+      const action=el.dataset.action;
+      el.textContent=action==="trial"?"Start 14-Day Free Trial — "+format(selectedOS):product==="bundle"?"Rescue Bundle (Both Plugins) — "+money(cfg.pricing.rescueBundle):"Buy Perpetual License — "+money(cfg.pricing[priceKey(product)]);
+      el.setAttribute("aria-label",el.textContent+" — "+nameFor(product));
+    });
   }
   function showProduct(product){
+    if(route!=="hub" && product!==route)return;
     activeProduct=product;
     $$("[data-insert]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.insert===product)));
     $$("[data-panel]").forEach(el=>el.hidden=el.dataset.panel!==product);
     refreshCTA();
   }
-  refreshCTA();
-  $$(".product-trial").forEach(el=>setTrial(el,el.dataset.product,primaryOS));
-  $$(".product-alt").forEach(el=>setTrial(el,el.dataset.product,otherOS,true));
-  $$(".buy-link").forEach(el=>{
-    const item=cfg[el.dataset.product] || {}, url=safeURL(item.buy);
-    if(url){el.href=url;el.textContent="Buy "+nameFor(el.dataset.product)+(item.price?" — "+item.price:"");el.hidden=false;}
+  function openNotification(product,action){
+    notification={product,os:selectedOS,action};
+    $("#dialog-product").textContent=nameFor(product).toUpperCase()+" / "+(action==="trial"?format(selectedOS):"PERPETUAL LICENSE");
+    $("#download-title").textContent=action==="trial"?"Launch notification.":"License launch notification.";
+    $("#dialog-copy").textContent=action==="trial"?"Enter your email to get the macOS AU/VST3 & Windows VST3 installers the moment v1.0 drops.":"Get a notification when "+nameFor(product)+" is available to purchase.";
+    $(".dialog-upsell").hidden=!(route==="stream" && action==="buy");
+    $("#notify-status").textContent=cfg.notification.endpoint?"":"A prepared email opens in your mail app.";
+    $("#notify-submit").textContent=cfg.notification.endpoint?"Get launch notification":"Continue to email";
+    if(!dialog.open)dialog.showModal();
+    $("#notify-email").focus();
+    if(running)pause();
+  }
+  $$("[data-os]").forEach(el=>el.addEventListener("click",()=>{
+    selectedOS=el.dataset.os;refreshCTA();
+  }));
+  $$("[data-action]").forEach(el=>el.addEventListener("click",()=>{
+    const product=el.dataset.product||activeProduct,action=el.dataset.action;
+    if(route!=="hub" && product!==route)return;
+    const url=action==="trial"?installerFor(product,selectedOS):checkoutFor(product);
+    if(url)location.assign(url);else openNotification(product,action);
+  }));
+  $(".close-dialog").addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+  $("#notify-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const email=$("#notify-email").value.trim(), status=$("#notify-status"), submit=$("#notify-submit");
+    const endpoint=safeURL(cfg.notification.endpoint);
+    if(endpoint && new URL(endpoint).origin===location.origin){
+      submit.disabled=true;
+      try{
+        const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,...notification})});
+        if(!response.ok)throw Error("Unable to subscribe");
+        status.textContent="You’re on the list. We’ll notify you at launch.";
+      }catch(_){status.textContent="Unable to subscribe. Please try again.";}
+      finally{submit.disabled=false;}
+    }else{
+      const subject="Rescue DSP launch notification — "+nameFor(notification.product);
+      const body="Please notify me when "+nameFor(notification.product)+" "+(notification.action==="trial"?"installers":"licenses")+" are available.\nEmail: "+email+"\nPlatform: "+format(notification.os);
+      location.href="mailto:"+cfg.notification.email+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+      status.textContent="Send the prepared email to finish your signup.";
+    }
   });
-  $$(".product-price").forEach(el=>{
-    const item=cfg[el.dataset.product]||{};
-    if(item.price && safeURL(item.buy)){el.textContent=item.price;el.hidden=false;}
-  });
-  const benchGroups=$$(".chain-metrics");
-  ["conventional","rescue"].forEach((k,i)=>{
-    const group=cfg.benchmarks?.[k];
-    if(!group) return;
-    const values=benchGroups[i].querySelectorAll("output");
-    if(Number.isFinite(group.samples)&&group.samples>=0)values[0].textContent=Math.round(group.samples)+" samples";
-    if(Number.isFinite(group.cpuPercent)&&group.cpuPercent>=0)values[1].textContent=group.cpuPercent.toFixed(1)+" %";
-  });
-  const videoURL=safeURL(cfg.builderVideo);
-  if(videoURL){const v=$("#builder-video");v.src=videoURL;v.hidden=false;$("#video-placeholder").hidden=true;v.addEventListener("error",()=>{v.hidden=true;$("#video-placeholder").hidden=false;});}
-
-  const stems = ["dynamic-lead-vocal","spoken-to-full-band-transition","raw-board-matrix-feed"];
-  let selected=stems[0], rescued=false, ctx=null, buffers=null, loading=false, running=false;
+  if(flags.hasVerifiedBenchmarks){
+    for(const product of ["vocal","stream"]){
+      const latency=cfg.benchmarks[product+"LatencySamples"],cpu=cfg.benchmarks[product+"CpuPercent"];
+      if(!Number.isFinite(latency)||latency<0||!Number.isFinite(cpu)||cpu<0)continue;
+      const rows=$("#"+product+"-detail .technical-rows");
+      for(const [label,value] of [["Latency",Math.round(latency)+" samples"],["CPU",cpu.toFixed(1)+" %"]]){
+        const div=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");
+        dt.textContent=label;dd.textContent=value;dd.className="numeric";div.append(dt,dd);rows.append(div);
+      }
+      if(product==="vocal"){
+        const row=$$(".chain-metrics")[1];row.hidden=false;
+        const values=row.querySelectorAll("output");values[0].textContent=Math.round(latency)+" samples";values[1].textContent=cpu.toFixed(1)+" %";
+      }
+    }
+  }
+  const videoURL=safeURL(cfg.assets.walkthroughVideo);
+  if(flags.hasWalkthroughVideo && videoURL){const v=$("#builder-video");v.src=videoURL;$("#video-bay").hidden=false;v.addEventListener("error",()=>$("#video-bay").hidden=true);}
+  const portrait=safeURL(cfg.assets.studioPortrait);
+  if(portrait){const image=$("#builder-portrait img");image.src=portrait;$("#builder-portrait").hidden=false;image.addEventListener("error",()=>$("#builder-portrait").hidden=true);}
+  const signature=safeURL(cfg.assets.signature);
+  if(signature)$(".signature img").src=signature;
+  showProduct(activeProduct);
   let sources=[], aGain,bGain,mix, wave, left, right, kLeft,kRight;
   let offset=0, startedAt=0, duration=0, generation=0, activeFetch=null, shortHistory=[];
-  let synthetic=false, reduction=null, syntheticRate=0;
+  let synthetic=!flags.hasRealAudioStems, reduction=null, syntheticRate=0;
   const scope=$("#scope"), canvas=scope.getContext("2d");
   const toggle=$("#ab-toggle"), seek=$("#seek"), play=$("#play");
   let waveData, leftData, rightData, kLData,kRData;
@@ -147,7 +183,7 @@
   }
   function selectAB(next){
     rescued=next;toggle.setAttribute("aria-checked",String(next));
-    $("#monitor-channel").textContent=next?"B / RESCUED":"A / BYPASS";
+    $("#monitor-channel").textContent=next?(synthetic?"B / PROCESSED":"B / RESCUED"):"A / BYPASS";
     $("#raw-label").classList.toggle("selected",!next);$("#rescued-label").classList.toggle("selected",next);
     shortHistory=[];$("#lufs").textContent="—";
     if(ctx){
@@ -168,6 +204,7 @@
     let seed=0x5a14f731, env=0, gain=1;
     const gainTrace=new Float32Array(n);
     const idx=stems.indexOf(stem);
+    const isVocal=idx<3;
     const rnd=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296*2-1;};
     const tau=2*Math.PI, attack=Math.exp(-1/(.012*sr)), release=Math.exp(-1/(.22*sr));
     const gAttack=Math.exp(-1/(.008*sr)),gRelease=Math.exp(-1/(.16*sr));
@@ -187,9 +224,12 @@
       const band=kick*.30+bass+chord+hat;
       let sample;
       if(idx===0)sample=voice*.87+noise*.014;
-      else if(idx===1)sample=t<4 ? voice*.21+noise*.008 : voice*.48+band*.85;
-      else sample=voice*.40+band*(block%3===0?.38:1.3)+noise*.014;
-      const room=idx===0?0:Math.sin(t*tau*110)*.025;
+      else if(idx===1)sample=voice*.62+Math.sin(t*tau*f*7)*gate*variation*.12+noise*.028;
+      else if(idx===2)sample=voice*.38+noise*.005;
+      else if(idx===3)sample=t<4 ? voice*.21+noise*.008 : voice*.48+band*.85;
+      else if(idx===4)sample=voice*.40+band*(block%3===0?.38:1.3)+noise*.014;
+      else sample=voice*.32+band*(.55+.45*Math.sin(t*tau*.25)**2)+noise*.012;
+      const room=isVocal?0:Math.sin(t*tau*110)*.025;
       const fade=Math.min(1,t/.045,(seconds-t)/.045);
       L[i]=clamp((sample+room)*fade,-.98,.98);R[i]=clamp((sample-room)*fade,-.98,.98);
       const magnitude=Math.max(Math.abs(L[i]),Math.abs(R[i]));
@@ -197,7 +237,7 @@
       const target=env>.14 ? Math.pow(.14/env,.68) : 1;
       const gc=target<gain?gAttack:gRelease;gain=gc*gain+(1-gc)*target;
       // A simple compressor + makeup and a soft ceiling, only for synthetic demonstration.
-      const makeup=idx===1?2.5:1.9;
+      const makeup=idx===3?2.5:1.9;
       PL[i]=Math.tanh(L[i]*gain*makeup)*.9;PR[i]=Math.tanh(R[i]*gain*makeup)*.9;
       gainTrace[i]=Math.max(0,-db(gain));
     }
@@ -211,12 +251,41 @@
     out.copyToChannel(buf.getChannelData(0),0);
     out.copyToChannel(buf.getChannelData(buf.numberOfChannels>1?1:0),1);return out;
   }
+  function monitorMode(isDemo){
+    synthetic=isDemo;
+    $("#rescued-label b").textContent=isDemo?"PROCESSED":"RESCUED";
+    $("#ab-toggle").setAttribute("aria-label",isDemo?"Demo processor":"Rescued processing");
+    $("#meter-note").textContent=isDemo?"Test signal · demo processor":"Recorded A/B · shared playhead";
+    $("#gr-label").textContent=isDemo?"DEMO GAIN REDUCTION":"GAIN REDUCTION";
+    $("#gr-readout").hidden=!isDemo;
+    $("#monitor-channel").textContent=rescued?(isDemo?"B / PROCESSED":"B / RESCUED"):"A / BYPASS";
+    setSourceStatus(isDemo?"TEST SIGNAL / DEMO PROCESSOR":"RECORDED A/B",isDemo?"synthetic":"real");
+  }
+  function renderStems(){
+    const switcher=$(".stem-switcher");switcher.replaceChildren();
+    cfg.stems[activeProduct].forEach(stem=>{
+      const button=document.createElement("button");button.type="button";button.dataset.stem=stem.id;
+      button.textContent=stem.label;button.setAttribute("aria-pressed",String(stem.id===selected));
+      button.addEventListener("click",()=>changeStem(stem.id,activeProduct));switcher.append(button);
+    });
+  }
+  function changeStem(stem,product){
+    if(product!==activeProduct && route!=="hub")return;
+    if(stem===selected && product===activeProduct)return;
+    const continuePlayback=running||loading;
+    generation++;activeFetch?.abort();activeFetch=null;loading=false;play.disabled=false;
+    pause();selected=stem;buffers=null;offset=0;duration=0;seek.value=0;seek.disabled=true;
+    showProduct(product);renderStems();monitorMode(!flags.hasRealAudioStems);
+    $("#demo-notice").hidden=true;
+    if(continuePlayback)begin();
+  }
   async function loadPair(stem, token){
     loading=true;play.disabled=true;$("#play-label").textContent="LOADING";
     setSourceStatus("LOADING AUDIO");
     const ctrl=new AbortController();activeFetch=ctrl;
     const timeout=setTimeout(()=>ctrl.abort(),3500);
     try{
+      if(!flags.hasRealAudioStems)throw Error("Use demo processor");
       const pair=await Promise.all(["raw","rescued"].map(async flavor=>{
         const response=await fetch("/audio/"+stem+"-"+flavor+".mp3",{signal:ctrl.signal});
         if(!response.ok)throw Error("Missing audio");
@@ -224,16 +293,10 @@
       }));
       if(token!==generation)return false;
       if(Math.abs(pair[0].duration-pair[1].duration)>.08)throw Error("A/B pair length mismatch");
-      buffers=pair;synthetic=false;reduction=null;
-      setSourceStatus("RECORDED A/B PAIR","real");
-      $("#demo-notice").textContent="Recorded A/B files play on a shared clock. Source files must be aligned and exported from the same timeline. Gain reduction telemetry isn't embedded in MP3.";
-      $("#meter-note").textContent="Browser meter · estimated loudness; GR not embedded.";
+      buffers=pair;reduction=null;monitorMode(false);
     }catch(e){
       if(token!==generation)return false;
-      buffers=synthPair(stem);synthetic=true;
-      setSourceStatus("SYNTHETIC TEST SIGNAL","synthetic");
-      $("#demo-notice").textContent="Synthetic demonstration — not a Rescue plugin render. Final raw/rescued recordings are not loaded. The B signal uses a browser-made compressor and makeup gain.";
-      $("#meter-note").textContent="Estimated LUFS / demo compressor GR.";
+      buffers=synthPair(stem);monitorMode(true);
     }finally{
       clearTimeout(timeout);
       if(token===generation){loading=false;play.disabled=false;$("#play-label").textContent="PLAY";activeFetch=null;}
@@ -253,27 +316,17 @@
       if(token===generation)start();
     }catch(e){
       setSourceStatus("AUDIO UNAVAILABLE");
-      $("#demo-notice").textContent="This browser could not start the audio engine. Try Safari, Chrome or another desktop browser.";
+      $("#demo-notice").textContent="Audio unavailable. Try another browser.";$("#demo-notice").hidden=false;
       play.disabled=false;loading=false;setPlaying(false);
     }
   }
   play.addEventListener("click",()=>{if(running)pause();else begin();});
-  $$(".stem-switcher button").forEach(btn=>btn.addEventListener("click",()=>{
-    if(btn.dataset.stem===selected)return;
-    const continuePlayback=running||loading;
-    generation++;activeFetch?.abort();activeFetch=null;loading=false;play.disabled=false;
-    pause();selected=btn.dataset.stem;buffers=null;offset=0;duration=0;seek.value=0;seek.disabled=true;
-    $$(".stem-switcher button").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
-    showProduct(selected===stems[0]?"vocal":"stream");
-    setSourceStatus("PRESS PLAY TO LOAD");
-    $("#demo-notice").textContent="Press play to load the matched audio pair.";
-    if(continuePlayback)begin();
-  }));
   $$("[data-insert]").forEach(btn=>btn.addEventListener("click",()=>{
     if(btn.dataset.insert===activeProduct)return;
-    const target=btn.dataset.insert==="vocal"?stems[0]:stems[1];
-    document.querySelector('[data-stem="'+target+'"]').click();
+    const product=btn.dataset.insert;
+    changeStem(cfg.stems[product][0].id,product);
   }));
+  renderStems();monitorMode(!flags.hasRealAudioStems);
   seek.addEventListener("input",()=>{
     if(!duration)return;
     const wasRunning=running;pause();offset=Math.min(duration-.001,(Number(seek.value)/1000)*duration);
@@ -326,7 +379,7 @@
       shortHistory=shortHistory.filter(x=>ctx.currentTime-x.t<=3);
       const avg=shortHistory.reduce((a,b)=>a+b.p,0)/shortHistory.length;
       displayNumber($("#lufs"),-.691+10*Math.log10(Math.max(avg,1e-12)));
-      if(synthetic&&rescued&&reduction){displayNumber($("#gr"),reduction[Math.min(reduction.length-1,Math.floor(pos*syntheticRate))]);$("#gr-unit").textContent="dB*";}
+      if(synthetic&&rescued&&reduction){displayNumber($("#gr"),reduction[Math.min(reduction.length-1,Math.floor(pos*syntheticRate))]);$("#gr-unit").textContent="dB";}
       else{$("#gr").textContent="—";$("#gr-unit").textContent="dB";}
     }
     requestAnimationFrame(draw);
