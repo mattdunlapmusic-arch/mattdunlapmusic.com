@@ -34,19 +34,36 @@
     }
     return Boolean(direct || shared);
   }
+  let activeProduct = "vocal";
   function refreshCTA(){
-    const product=$("#primary-product").value;
+    const product=activeProduct;
     const ready=setTrial($("#primary-download"), product, primaryOS);
+    const release=cfg[product]||{};
+    $("#primary-download").textContent = safeURL(release[primaryOS]) ? "Download 14-day free trial" : safeURL(release.trialPage) ? "Get 14-day free trial" : "Request 14-day trial";
     setTrial($("#alternate-download"),product,otherOS,true);
-    $("#release-status").textContent=ready ? (isMac || isWindows ? "14-day trial · select your host format" : "14-day trial · choose your computer OS") : "14-day trial · installers not linked yet";
+    $("#alternate-download").textContent = format(otherOS);
+    $("#alternate-download").setAttribute("aria-label", (safeURL(release[otherOS]) ? "Download " : "Trial details for ") + format(otherOS));
+    $("#primary-download").setAttribute("aria-label", $("#primary-download").textContent+" — "+nameFor(product)+" ("+format(primaryOS)+")");
+    $("#action-product").textContent=nameFor(product).toUpperCase();
+    $("#primary-format").textContent=format(primaryOS);
+    $("#release-status").textContent=ready ? "14 days · no plugin subscription" : "Installer links pending.";
   }
-  $("#primary-product").addEventListener("change",refreshCTA);
+  function showProduct(product){
+    activeProduct=product;
+    $$("[data-insert]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.insert===product)));
+    $$("[data-panel]").forEach(el=>el.hidden=el.dataset.panel!==product);
+    refreshCTA();
+  }
   refreshCTA();
   $$(".product-trial").forEach(el=>setTrial(el,el.dataset.product,primaryOS));
   $$(".product-alt").forEach(el=>setTrial(el,el.dataset.product,otherOS,true));
   $$(".buy-link").forEach(el=>{
     const item=cfg[el.dataset.product] || {}, url=safeURL(item.buy);
     if(url){el.href=url;el.textContent="Buy "+nameFor(el.dataset.product)+(item.price?" — "+item.price:"");el.hidden=false;}
+  });
+  $$(".product-price").forEach(el=>{
+    const item=cfg[el.dataset.product]||{};
+    if(item.price && safeURL(item.buy)){el.textContent=item.price;el.hidden=false;}
   });
   const benchGroups=$$(".chain-metrics");
   ["conventional","rescue"].forEach((k,i)=>{
@@ -247,10 +264,15 @@
     generation++;activeFetch?.abort();activeFetch=null;loading=false;play.disabled=false;
     pause();selected=btn.dataset.stem;buffers=null;offset=0;duration=0;seek.value=0;seek.disabled=true;
     $$(".stem-switcher button").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
-    $("#primary-product").value=selected===stems[0]?"vocal":"stream";refreshCTA();
+    showProduct(selected===stems[0]?"vocal":"stream");
     setSourceStatus("PRESS PLAY TO LOAD");
     $("#demo-notice").textContent="Press play to load the matched audio pair.";
     if(continuePlayback)begin();
+  }));
+  $$("[data-insert]").forEach(btn=>btn.addEventListener("click",()=>{
+    if(btn.dataset.insert===activeProduct)return;
+    const target=btn.dataset.insert==="vocal"?stems[0]:stems[1];
+    document.querySelector('[data-stem="'+target+'"]').click();
   }));
   seek.addEventListener("input",()=>{
     if(!duration)return;
